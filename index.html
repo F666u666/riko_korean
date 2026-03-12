@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>りこぴん 韓国語アカウント設計書</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f; --card: #16161b; --card-alt: #1c1c23;
+  --accent: #7eb8e8; --accent2: #a8d4a0; --accent3: #e8c87e;
+  --pink: #e8a0bf; --purple: #c9a0e8;
+  --text: #d8d8dd; --text-dim: #7a7a88; --text-bright: #f4f4f7;
+  --border: #28282f; --border-accent: rgba(126,184,232,0.25);
+  --success: #7ecba1; --warning: #e8c87e; --danger: #e88a8a;
+  --gradient1: linear-gradient(135deg, #7eb8e8 0%, #a8d4a0 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:16px;line-height:1.9;overflow-x:hidden;}
+.hero{min-height:50vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 24px 60px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-40%;left:-40%;width:180%;height:180%;background:radial-gradient(ellipse at 30% 50%,rgba(126,184,232,0.07) 0%,transparent 55%),radial-gradient(ellipse at 70% 40%,rgba(168,212,160,0.05) 0%,transparent 55%);animation:heroGlow 10s ease-in-out infinite alternate;}
+@keyframes heroGlow{0%{transform:translate(0,0)}100%{transform:translate(-3%,3%)}}
+.hero-tag{font-size:13px;letter-spacing:5px;text-transform:uppercase;color:var(--accent);margin-bottom:20px;position:relative;z-index:1;}
+.hero h1{font-family:'Zen Kaku Gothic New',sans-serif;font-size:clamp(26px,5vw,48px);font-weight:700;background:var(--gradient1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.4;margin-bottom:16px;position:relative;z-index:1;}
+.hero-sub{font-size:16px;color:var(--text-dim);max-width:640px;position:relative;z-index:1;line-height:1.8;}
+.hero-version{margin-top:28px;font-size:12px;color:var(--text-dim);letter-spacing:2px;position:relative;z-index:1;}
+.container{max-width:920px;margin:0 auto;padding:0 24px;}
+.section{margin-bottom:72px;}
+.section-header{display:flex;align-items:baseline;gap:16px;margin-bottom:28px;padding-bottom:14px;border-bottom:2px solid var(--border);}
+.section-num{font-family:'Zen Kaku Gothic New';font-size:12px;letter-spacing:3px;color:var(--accent);}
+.section-title{font-family:'Zen Kaku Gothic New';font-size:22px;font-weight:700;color:var(--text-bright);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;margin-bottom:16px;}
+.card-accent{background:linear-gradient(135deg,rgba(126,184,232,0.06) 0%,rgba(168,212,160,0.06) 100%);border:1px solid var(--border-accent);}
+.card-label{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;font-weight:500;}
+.card h3{font-size:18px;font-weight:700;color:var(--text-bright);margin-bottom:10px;}
+.highlight-box{background:linear-gradient(135deg,rgba(126,184,232,0.08) 0%,rgba(168,212,160,0.08) 100%);border:1px solid var(--border-accent);border-radius:14px;padding:28px;margin-bottom:16px;}
+.highlight-box h3{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:10px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.two-col{grid-template-columns:1fr;}}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px 16px;text-align:center;}
+.stat-num{font-family:'Zen Kaku Gothic New';font-size:28px;font-weight:700;background:var(--gradient1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-label{font-size:13px;color:var(--text-dim);margin-top:4px;}
+table{width:100%;border-collapse:collapse;font-size:16px;}
+th{text-align:left;padding:12px 16px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border-bottom:2px solid var(--border);font-weight:500;}
+td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:16px;}
+tr:last-child td{border-bottom:none;}
+.tag{display:inline-block;padding:4px 14px;border-radius:20px;font-size:13px;font-weight:500;margin:2px;}
+.tag-blue{background:rgba(126,184,232,0.15);color:var(--accent);}
+.tag-green{background:rgba(168,212,160,0.15);color:var(--accent2);}
+.tag-yellow{background:rgba(232,200,126,0.15);color:var(--accent3);}
+.tag-pink{background:rgba(232,160,191,0.15);color:var(--pink);}
+.tag-purple{background:rgba(201,160,232,0.15);color:var(--purple);}
+.tag-red{background:rgba(232,138,138,0.15);color:var(--danger);}
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0;}
+.divider-accent{border-top-color:var(--border-accent);}
+.num-list{counter-reset:numlist;list-style:none;padding:0;}
+.num-list li{counter-increment:numlist;position:relative;padding:14px 0 14px 48px;border-bottom:1px solid var(--border);font-size:16px;}
+.num-list li:last-child{border-bottom:none;}
+.num-list li::before{content:counter(numlist,decimal-leading-zero);position:absolute;left:0;top:14px;font-family:'Zen Kaku Gothic New';font-size:14px;font-weight:700;color:var(--accent);width:36px;}
+.callout{background:rgba(126,184,232,0.08);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:20px 24px;margin-bottom:16px;}
+.callout h4{font-size:16px;font-weight:700;color:var(--text-bright);margin-bottom:6px;}
+.callout-green{background:rgba(168,212,160,0.08);border-left:4px solid var(--accent2);border-radius:0 12px 12px 0;padding:20px 24px;margin-bottom:16px;}
+.callout-green h4{font-size:16px;font-weight:700;color:var(--text-bright);margin-bottom:6px;}
+.callout-pink{background:rgba(232,160,191,0.08);border-left:4px solid var(--pink);border-radius:0 12px 12px 0;padding:20px 24px;margin-bottom:16px;}
+.callout-pink h4{font-size:16px;font-weight:700;color:var(--text-bright);margin-bottom:6px;}
+.carousel-card{background:var(--card-alt);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start;}
+.carousel-num{font-family:'Zen Kaku Gothic New';font-size:24px;font-weight:700;color:var(--accent);min-width:40px;text-align:center;line-height:1.3;}
+.carousel-content h4{font-size:16px;font-weight:700;color:var(--text-bright);margin-bottom:4px;}
+.carousel-content p{font-size:15px;color:var(--text-dim);}
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:600px){.story-grid{grid-template-columns:1fr;}}
+.story-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;font-size:15px;}
+.story-item .story-cat{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:4px;}
+.revenue-bar{display:flex;height:42px;border-radius:10px;overflow:hidden;margin:10px 0;}
+.revenue-bar > div{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;white-space:nowrap;padding:0 3px;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:14px;}
+.legend-item{display:flex;align-items:center;gap:6px;}
+.legend-dot{width:10px;height:10px;border-radius:50%;}
+.roadmap-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;margin-bottom:16px;position:relative;overflow:hidden;}
+.roadmap-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;}
+.roadmap-card.p1::before{background:var(--accent);}
+.roadmap-card.p2::before{background:var(--accent2);}
+.roadmap-card.p3::before{background:var(--accent3);}
+.roadmap-card.p4::before{background:var(--pink);}
+.roadmap-card.p5::before{background:var(--purple);}
+.roadmap-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.roadmap-left{flex:1;}
+.roadmap-right{text-align:right;min-width:180px;}
+.roadmap-period{font-size:13px;letter-spacing:1.5px;font-weight:700;}
+.roadmap-followers{font-size:14px;color:var(--text-dim);margin-bottom:2px;}
+.roadmap-revenue{font-size:22px;font-weight:700;font-family:'Zen Kaku Gothic New';}
+.footer{text-align:center;padding:60px 20px;color:var(--text-dim);font-size:13px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">Korean Language Account Design</div>
+  <h1>りこぴん<br>韓国語アカウント設計書</h1>
+  <p class="hero-sub">2ヶ月でTOPIK6級を取った22歳が教える韓国語。<br>韓国語でフォロワーを爆速で集め、ストーリーで美容に誘導し、<br><strong style="color:var(--accent)">2アカウント戦略で月100万</strong>を達成する設計。</p>
+  <div class="hero-version">VERSION 1.0 — 2026.03.12</div>
+</div>
+
+<div class="container">
+
+<!-- ===== 01 戦略の全体像 ===== -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">2アカウント戦略の全体像</h2>
+  </div>
+
+  <div class="highlight-box">
+    <h3>なぜ韓国語アカウントを先に作るのか</h3>
+    <p style="font-size:17px;color:var(--text-bright);font-weight:600;line-height:1.7;">美容ジャンルは競合が多すぎて発見タブに乗るまでが長い。<br>韓国語は教育系でアルゴリズム的に保存率・シェア率が高く、<span style="color:var(--accent)">圧倒的に伸びやすい。</span><br>参考アカウント「pimo_korean」は<strong>15投稿で5,500人</strong>を達成している。</p>
+  </div>
+
+  <div class="two-col">
+    <div class="card card-accent">
+      <div class="card-label">🇰🇷 メイン：韓国語アカウント</div>
+      <h3>りこぴん × 韓国語</h3>
+      <p>「2ヶ月でTOPIK6級取った私の勉強法」で爆速フォロワー獲得。韓国語教材でマネタイズ。</p>
+      <hr class="divider">
+      <p style="font-size:15px;color:var(--text-dim);">フィード＝韓国語の勉強法<br>ストーリー＝韓国美容・垢抜け・恋愛・日常</p>
+    </div>
+    <div class="card" style="border-color:rgba(232,160,191,0.25);">
+      <div class="card-label" style="color:var(--pink);">💄 サブ：韓国美容アカウント（後発）</div>
+      <h3>りこぴん × 韓国美容</h3>
+      <p>メインで1〜2万フォロワー達成後に開設。メインのストーリーで誘導すれば初日からフォロワー数千人スタート。</p>
+      <hr class="divider">
+      <p style="font-size:15px;color:var(--text-dim);">v8設計書の内容をそのまま展開。ゼロスタートの苦しさがない。</p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:16px;">
+    <h4>この戦略の最大のメリット</h4>
+    <p>韓国語に興味がある人 ＝ 韓国好き ＝ 韓国美容にも興味がある。フォロワーの属性が完全一致してるから、メイン→サブへの誘導が自然に成立する。しかも2アカウントあればPR案件も2倍取れる。</p>
+  </div>
+</div>
+
+<!-- ===== 02 コンセプト ===== -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">韓国語アカウントのコンセプト</h2>
+  </div>
+
+  <div class="highlight-box">
+    <h3>アカウントコンセプト</h3>
+    <p style="font-size:20px;font-weight:700;color:var(--text-bright);line-height:1.6;">
+      2ヶ月でTOPIK6級を取った私が教える、<br>最短で韓国語をマスターする方法
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">競合分析 — pimoさんとの差別化</div>
+    <table>
+      <tr><th></th><th>pimo_korean</th><th style="color:var(--accent)">りこぴん</th></tr>
+      <tr><td>実績</td><td>半年でTOPIK5級</td><td><strong style="color:var(--accent)">2ヶ月でTOPIK6級（最上位）</strong></td></tr>
+      <tr><td>留学</td><td>記載なし</td><td><strong style="color:var(--accent)">韓国に半年留学</strong></td></tr>
+      <tr><td>発信内容</td><td>勉強法・アプリ紹介</td><td><strong style="color:var(--accent)">勉強法＋韓国語で仕入れた韓国の生情報</strong></td></tr>
+      <tr><td>マネタイズ</td><td>韓国語講座のみ</td><td><strong style="color:var(--accent)">韓国語講座＋美容アフィリ＋美容PR＋クリニック</strong></td></tr>
+      <tr><td>声</td><td>不明</td><td><strong style="color:var(--accent)">声優系ボイス（動画の質が段違い）</strong></td></tr>
+      <tr><td>成長速度</td><td>15投稿で5,500人</td><td>目標：<strong style="color:var(--accent)">15投稿で8,000人以上</strong></td></tr>
+    </table>
+    <hr class="divider divider-accent">
+    <p style="font-size:16px;"><strong style="color:var(--accent)">結論：</strong>pimoさんの上位互換を狙える。期間が短い＋級が上＋留学経験＋声＋マネタイズの幅。全てで勝っている。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">他の韓国語アカウントとの差別化</div>
+    <table>
+      <tr><th>競合</th><th>フォロワー</th><th>特徴</th><th>弱点</th></tr>
+      <tr><td>satton_korean</td><td>19.9万</td><td>韓国在住ネイティブ並みの日本人。韓国語レッスン</td><td>先生ポジション。等身大感がない</td></tr>
+      <tr><td>hangs.jp</td><td>4.2万</td><td>韓国語学習コーチ。添削中心</td><td>コーチ型で硬い。若い層に刺さりにくい</td></tr>
+      <tr><td>im_jera.korean</td><td>2.1万</td><td>「3ヶ月で読める聞ける話せる」</td><td>TOPIK実績なし。勉強法の根拠が弱い</td></tr>
+      <tr><td>pimo_korean</td><td>5,500</td><td>半年でTOPIK5級。勉強法特化</td><td>美容との掛け算なし。マネタイズが韓国語のみ</td></tr>
+    </table>
+    <hr class="divider divider-accent">
+    <p><strong style="color:var(--accent);">りこぴんのポジション：</strong>「最短実績（2ヶ月TOPIK6級）」×「韓国留学のリアル」×「同世代の等身大感」×「声のクオリティ」。先生ポジションではなく、<strong>「私と同じようにやれば絶対できるよ」という共感型</strong>。</p>
+  </div>
+</div>
+
+<!-- ===== 03 ターゲット ===== -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">ターゲット</h2>
+  </div>
+
+  <div class="highlight-box">
+    <h3>コアターゲット</h3>
+    <p style="font-size:17px;color:var(--text-bright);font-weight:500;">韓国が好きで韓国語を話せるようになりたいけど、何から始めればいいかわからない<strong style="color:var(--accent);"> 18〜25歳の女性</strong></p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">ペルソナ</div>
+    <p>K-POPや韓ドラが好き。推しの言葉を字幕なしで理解したい。韓国旅行で現地の人と話したい。いつか韓国に留学 or 住みたい。でもハングルもまだ読めない or 読めるけど会話ができない。勉強を始めてもすぐ挫折する。独学で何を使えばいいかわからない。</p>
+  </div>
+</div>
+
+<!-- ===== 04 投稿設計 ===== -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">投稿設計</h2>
+  </div>
+
+  <!-- pimoバズ分析 -->
+  <div class="card card-accent">
+    <div class="card-label">📊 pimoさんバズ投稿の構造分析</div>
+    <h3>伸びた4本の共通法則 → りこぴんの投稿設計に全て反映</h3>
+
+    <table style="margin-top:16px;">
+      <tr><th>投稿</th><th>再生数</th><th>構造</th></tr>
+      <tr><td>全て無料　韓国力爆上がりアプリ5選</td><td><strong style="color:var(--accent);">74.9万</strong></td><td><span class="tag tag-green">まとめ系</span> <span class="tag tag-yellow">数字</span></td></tr>
+      <tr><td>半年でTOPIK5級合格　韓国力爆上がりYouTube5選</td><td><strong style="color:var(--accent);">15.6万</strong></td><td><span class="tag tag-blue">権威性</span> <span class="tag tag-green">まとめ系</span> <span class="tag tag-yellow">数字</span></td></tr>
+      <tr><td>韓国在住7年目が教える　努力を無駄にするNG勉強法TOP3</td><td><strong style="color:var(--accent);">10万</strong></td><td><span class="tag tag-blue">権威性</span> <span class="tag tag-red">恐怖・損失</span> <span class="tag tag-yellow">数字</span></td></tr>
+      <tr><td>韓国在住7年目が教える　日本人が使いがちな危険な韓国語</td><td><strong style="color:var(--accent);">8.2万</strong></td><td><span class="tag tag-blue">権威性</span> <span class="tag tag-red">恐怖・損失</span></td></tr>
+    </table>
+
+    <hr class="divider divider-accent">
+    <p style="font-weight:700;color:var(--accent);margin-bottom:12px;font-size:17px;">抽出した5つのバズ法則</p>
+
+    <div class="carousel-card"><div class="carousel-num" style="color:var(--accent);">①</div><div class="carousel-content"><h4>権威性フックが冒頭にある</h4><p>「韓国在住7年目が教える」「半年でTOPIK5級合格」。なぜこの人を信じるべきかが最初の1秒で入ってる。<strong style="color:var(--accent);">りこぴん版→「2ヶ月でTOPIK6級取った私が教える」（pimoより強い）</strong></p></div></div>
+
+    <div class="carousel-card"><div class="carousel-num" style="color:var(--accent);">②</div><div class="carousel-content"><h4>「数字」が必ず入ってる</h4><p>5選、8個、TOP3。数字があると「量が決まってる＝見終われる」という安心感で視聴完了率が上がる。<strong style="color:var(--accent);">りこぴん版→全投稿に数字を入れる（○選、○つ、○ステップ）</strong></p></div></div>
+
+    <div class="carousel-card"><div class="carousel-num" style="color:var(--danger);">③</div><div class="carousel-content"><h4>「恐怖・損失回避」のフックが最も再生が回る</h4><p>「危険な韓国語」「NG勉強法」「努力を無駄にする」。「今の自分が間違ってるかも」という不安が手を止めさせる。ポジティブ系よりネガティブ系が圧倒的に強い。<strong style="color:var(--accent);">りこぴん版→3本に1本は恐怖・否定型フックにする</strong></p></div></div>
+
+    <div class="carousel-card"><div class="carousel-num" style="color:var(--accent2);">④</div><div class="carousel-content"><h4>「まとめ・○選」系は桁違いに伸びる</h4><p>74.9万の「アプリ5選」は他の3倍以上。まとめ系は「保存→あとで見返す」の行動を誘発。保存率が高い＝発見タブに乗る＝さらに伸びる。<strong style="color:var(--accent);">りこぴん版→週1本は必ず「○選」「まとめ」系を投稿する</strong></p></div></div>
+
+    <div class="carousel-card"><div class="carousel-num" style="color:var(--accent3);">⑤</div><div class="carousel-content"><h4>ターゲットの「今の悩み」に直接刺してる</h4><p>「何から始めればいいかわからない」→アプリ5選。「自分の勉強法が合ってるか不安」→NG勉強法。全部が「今すぐ知りたい」情報。<strong style="color:var(--accent);">りこぴん版→投稿ネタは常に「フォロワーが今悩んでること」から逆算する</strong></p></div></div>
+  </div>
+
+  <!-- バズ法則の適用表 -->
+  <div class="callout" style="margin-top:16px;">
+    <h4>🎯 バズ法則の投稿配分ルール</h4>
+    <p>
+      <strong style="color:var(--accent2);">まとめ・○選系（保存率MAX）：</strong>週1本は必ず。最も伸びる型。<br>
+      <strong style="color:var(--danger);">恐怖・NG・損失回避系（再生数MAX）：</strong>3本に1本。新規獲得の主力。<br>
+      <strong style="color:var(--accent);">権威性フック：</strong>全投稿の冒頭に必ず入れる。<br>
+      <strong style="color:var(--accent3);">数字：</strong>全投稿のタイトルに入れる。
+    </p>
+  </div>
+
+  <!-- 権威性フック -->
+  <div class="card card-accent" style="margin-top:16px;">
+    <div class="card-label">🔥 権威性フック 10選 — 韓国語ver.</div>
+    <h3>全投稿の冒頭で使うパワーワード（法則①を全投稿に適用）</h3>
+    <ol class="num-list">
+      <li><strong style="color:var(--text-bright);">「2ヶ月でTOPIK6級取った私が教える」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ 王道。pimoの「半年で5級」より期間短い＋級が上。最強の権威性</span></li>
+      <li><strong style="color:var(--text-bright);">「韓国に住んでた私が断言する」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ pimoの「韓国在住7年目」に対抗。留学経験を権威性に変換</span></li>
+      <li><strong style="color:var(--text-bright);">「韓国人に"韓国人かと思った"と言われた私の」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ 結果で証明。具体的な褒められエピソード</span></li>
+      <li><strong style="color:var(--text-bright);">「ハングル読めない状態から2ヶ月で最上級に受かった私の」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ ビフォーアフターが1文に凝縮。共感＋驚き</span></li>
+      <li><strong style="color:var(--text-bright);">「韓国語の先生には教えてもらえなかった」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ 既存の勉強法への不安を刺激（法則③の応用）</span></li>
+      <li><strong style="color:var(--text-bright);">「韓国留学で気づいた、日本にいてもできる」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ 留学経験者の説得力＋「留学しなくていい」の希望</span></li>
+      <li><strong style="color:var(--text-bright);">「教科書には絶対載ってない」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ pimoの「危険な韓国語」と同じ構造。教科書の否定</span></li>
+      <li><strong style="color:var(--text-bright);">「韓国の友達10人に聞いた」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ リアルな韓国人の声。他アカウントが出せない情報</span></li>
+      <li><strong style="color:var(--text-bright);">「TOPIKの最上級に最短で受かった私が、本気で選んだ」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ まとめ・○選系との組み合わせ（法則①×④）</span></li>
+      <li><strong style="color:var(--text-bright);">「韓国語ペラペラの私が正直に言う」</strong><br><span style="color:var(--text-dim);font-size:15px;">→ NG系・恐怖系との組み合わせ（法則①×③）</span></li>
+    </ol>
+  </div>
+
+  <!-- タイプA：バズ法則を全面反映 -->
+  <div class="card">
+    <div class="card-label">投稿タイプ A — 勉強法リール（バズ担当）</div>
+    <h3>週2〜3本 ｜ 15〜30秒 ｜ 勉強机・PC画面の俯瞰撮影</h3>
+    <p>pimoさんのバズ法則を全て適用。各ネタに「どの法則を使ってるか」を明記。</p>
+    <hr class="divider divider-accent">
+    <p style="font-weight:700;color:var(--accent);margin-bottom:12px;">ネタ例 10本（バズ法則適用済み）</p>
+    <ol class="num-list">
+      <li><strong>「全部無料　2ヶ月でTOPIK6級取った私の　韓国語爆伸びアプリ5選」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-blue">権威性①</span> <span class="tag tag-green">まとめ④</span> <span class="tag tag-yellow">数字②</span> → pimoの74.9万再生と同じ構造。最初に投稿すべき1本</span></li>
+      <li><strong>「2ヶ月でTOPIK6級合格　韓国語力が爆上がりするYouTube5選」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-blue">権威性①</span> <span class="tag tag-green">まとめ④</span> <span class="tag tag-yellow">数字②</span> → pimoの15.6万再生をそのまま上位互換で作る</span></li>
+      <li><strong>「TOPIK6級が教える　努力を全部無駄にするNG勉強法TOP5」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-blue">権威性①</span> <span class="tag tag-red">恐怖③</span> <span class="tag tag-yellow">数字②</span> → pimoの10万再生の構造。5つに増やして差別化</span></li>
+      <li><strong>「韓国に住んでた私が教える　日本人が知らずに使ってる危険な韓国語7選」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-blue">権威性①</span> <span class="tag tag-red">恐怖③</span> <span class="tag tag-yellow">数字②</span> → pimoの8.2万再生の構造</span></li>
+      <li><strong>「2ヶ月でTOPIK6級取った私の　1日の勉強ルーティン全公開」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-blue">権威性①</span> <span class="tag tag-green">まとめ④</span> → ルーティン系は保存率が高い</span></li>
+      <li><strong>「韓国語ペラペラの私が正直に言う　初心者が絶対買うべき参考書3冊」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-blue">権威性①</span> <span class="tag tag-green">まとめ④</span> <span class="tag tag-yellow">数字②</span> → 参考書アフィリに直結</span></li>
+      <li><strong>「これやってたら韓国語一生伸びません。私が最初にやめた3つのこと」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-red">恐怖③</span> <span class="tag tag-yellow">数字②</span> → 否定型フック＋自分の失敗談で共感</span></li>
+      <li><strong>「全部無料　韓国ドラマで韓国語を覚える具体的な3ステップ」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-green">まとめ④</span> <span class="tag tag-yellow">数字②</span> → K-POPファンの悩みに直撃（法則⑤）</span></li>
+      <li><strong>「ハングルを1日で読めるようになる方法、全部見せる」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-green">まとめ④</span> → 初心者の「何から始める？」に直接回答（法則⑤）</span></li>
+      <li><strong>「韓国語の発音、日本人が99%間違えてるTOP5」</strong><br><span style="color:var(--text-dim);font-size:15px;"><span class="tag tag-red">恐怖③</span> <span class="tag tag-yellow">数字②</span> → 「自分も間違えてるかも」不安で再生が回る</span></li>
+    </ol>
+    <hr class="divider divider-accent">
+    <p style="font-size:15px;color:var(--text-dim);">投稿順の推奨：① アプリ5選 → ② YouTube5選 → ③ NG勉強法 → ④ 危険な韓国語 の順。pimoで実証済みのバズ構造を先に出して初速を最大化する。</p>
+  </div>
+
+  <!-- タイプB -->
+  <div class="card">
+    <div class="card-label">投稿タイプ B — ネイティブ表現・実践リール（ファン化担当）</div>
+    <h3>週1〜2本 ｜ 30〜60秒 ｜ 顔出し＋声優ナレーション</h3>
+    <p>韓国語を実際に話してるりこぴんを見せる。声の良さが最大の差別化。</p>
+    <hr class="divider divider-accent">
+    <p style="font-weight:700;color:var(--accent2);margin-bottom:12px;">ネタ例 10本</p>
+    <ol class="num-list">
+      <li><strong>「韓国人が毎日使うのに教科書に載ってない表現10選」</strong></li>
+      <li><strong>「韓国ドラマでよく聞くけど意味わからないセリフ解説」</strong></li>
+      <li><strong>「韓国の友達とLINEする時に使うリアルな略語」</strong></li>
+      <li><strong>「韓国旅行で絶対使える注文フレーズ、ネイティブ発音で練習」</strong></li>
+      <li><strong>「推しのVliveで聞き取れるようになりたいフレーズ集」</strong></li>
+      <li><strong>「韓国人に褒められる発音のコツ、実演してみた」</strong></li>
+      <li><strong>「韓国語で自己紹介、ネイティブっぽく聞こえる言い方」</strong></li>
+      <li><strong>「韓国の流行語、日本語にない概念を解説してみた」</strong></li>
+      <li><strong>「韓国人に"それ使わないよ"って言われた教科書フレーズ」</strong></li>
+      <li><strong>「この韓国語の発音、日本人は99%間違えてる」</strong></li>
+    </ol>
+  </div>
+
+  <!-- タイプC -->
+  <div class="card">
+    <div class="card-label">投稿タイプ C — カルーセル（保存率特化）</div>
+    <h3>週1本 ｜ カルーセル10枚 ｜ 保存される＝教育系の最強武器</h3>
+    <p style="margin-bottom:16px;">教育系コンテンツは「あとで見返したい」→保存される→アルゴリズムに評価される→発見タブに乗る、の好循環。</p>
+
+    <div class="carousel-card"><div class="carousel-num">01</div><div class="carousel-content"><h4>TOPIK6級に2ヶ月で受かったロードマップ【完全版】</h4><p>初級→中級→上級の各段階でやるべきことを10枚で体系化。最も保存される鉄板。</p></div></div>
+    <div class="carousel-card"><div class="carousel-num">02</div><div class="carousel-content"><h4>韓国語初心者が最初の30日でやるべきこと全部</h4><p>Day1〜Day30のスケジュール。初心者が「これだけやればいい」と安心できる設計。</p></div></div>
+    <div class="carousel-card"><div class="carousel-num">03</div><div class="carousel-content"><h4>韓国ドラマで使える日常フレーズ50選</h4><p>場面別に整理。旅行・買い物・カフェ・恋愛。保存＋シェアで伸びる。</p></div></div>
+    <div class="carousel-card"><div class="carousel-num">04</div><div class="carousel-content"><h4>韓国語の発音、日本人が間違えやすいTOP10</h4><p>音声付きリールとの連動も可能。発音系は再生回数が回る。</p></div></div>
+    <div class="carousel-card"><div class="carousel-num">05</div><div class="carousel-content"><h4>私が使った参考書・アプリ・YouTubeまとめ【保存版】</h4><p>アフィリエイトリンクとの連携可能。保存率＋収益の両取り。</p></div></div>
+  </div>
+
+  <!-- ストーリーズ -->
+  <div class="card">
+    <div class="card-label">ストーリーズ — ここが美容アカウントへの「橋渡し」</div>
+    <h3>5ジャンル × 各4本 = 計20本</h3>
+    <p style="margin-bottom:16px;">フィード＝韓国語特化。ストーリー＝韓国語＋美容＋垢抜け＋恋愛＋日常。ストーリーでりこぴんの「人間味」と「美容への興味」を自然に見せ、美容アカウント開設時の誘導先を作る。</p>
+
+    <p style="font-weight:700;color:var(--accent);font-size:14px;letter-spacing:1px;margin-bottom:10px;">🇰🇷 韓国語の学び（教育型）</p>
+    <div class="story-grid" style="margin-bottom:20px;">
+      <div class="story-item"><div class="story-cat" style="color:var(--accent);">STUDY</div><strong>「今日覚えた韓国語1フレーズ（毎日シリーズ）」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--accent);">STUDY</div><strong>「韓国語クイズ：この表現の意味は？（アンケート）」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--accent);">STUDY</div><strong>「韓国ドラマのこのセリフ、聞き取れた？」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--accent);">STUDY</div><strong>「勉強のモチベが下がった時にやること3つ」</strong></div>
+    </div>
+
+    <p style="font-weight:700;color:var(--pink);font-size:14px;letter-spacing:1px;margin-bottom:10px;">💄 韓国美容（美容アカウントへの布石）</p>
+    <div class="story-grid" style="margin-bottom:20px;">
+      <div class="story-item"><div class="story-cat" style="color:var(--pink);">BEAUTY</div><strong>「韓国語で調べたら出てきた、日本未上陸のコスメ」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--pink);">BEAUTY</div><strong>「韓国の皮膚科医のYouTubeを韓国語で見た学び」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--pink);">BEAUTY</div><strong>「韓国語ができると美容情報でこんなに得する」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--pink);">BEAUTY</div><strong>「今日のスキンケアルーティン（韓国コスメ多め）」</strong></div>
+    </div>
+
+    <p style="font-weight:700;color:var(--accent2);font-size:14px;letter-spacing:1px;margin-bottom:10px;">💚 垢抜け・自己肯定感</p>
+    <div class="story-grid" style="margin-bottom:20px;">
+      <div class="story-item"><div class="story-cat" style="color:var(--accent2);">MINDSET</div><strong>「韓国語を始めてから自信がついた理由」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--accent2);">MINDSET</div><strong>「"私なんか"をやめたら韓国語も伸びた話」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--accent2);">MINDSET</div><strong>「新しいことを始めるのに遅いなんてことはない」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--accent2);">MINDSET</div><strong>「コンプレックスがあったから韓国語を始めた話」</strong></div>
+    </div>
+
+    <p style="font-weight:700;color:var(--danger);font-size:14px;letter-spacing:1px;margin-bottom:10px;">❤️ 韓国カルチャー・恋愛</p>
+    <div class="story-grid" style="margin-bottom:20px;">
+      <div class="story-item"><div class="story-cat" style="color:var(--danger);">CULTURE</div><strong>「韓国語ができるようになって恋愛観が変わった話」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--danger);">CULTURE</div><strong>「韓国留学中に驚いたカルチャーショック5選」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--danger);">CULTURE</div><strong>「韓国人の友達に聞いた、日本人の印象」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--danger);">CULTURE</div><strong>「推しの最新投稿を韓国語で翻訳してみた」</strong></div>
+    </div>
+
+    <p style="font-weight:700;color:var(--accent3);font-size:14px;letter-spacing:1px;margin-bottom:10px;">💛 日常・裏側</p>
+    <div class="story-grid">
+      <div class="story-item"><div class="story-cat" style="color:var(--accent3);">DAILY</div><strong>「今日の勉強デスク公開（タイムラプス）」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--accent3);">DAILY</div><strong>「韓国語の勉強法Q&A（質問箱→回答）」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--accent3);">DAILY</div><strong>「最近買った韓国の本・参考書レビュー」</strong></div>
+      <div class="story-item"><div class="story-cat" style="color:var(--accent3);">DAILY</div><strong>「韓国語で日記を書いてみた（添削before/after）」</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 05 マネタイズ ===== -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">マネタイズ戦略</h2>
+  </div>
+
+  <div class="highlight-box">
+    <h3>韓国語アカウント単体のマネタイズ＋美容アカウントとの合算</h3>
+    <p style="font-size:16px;color:var(--text-bright);">韓国語アカウントだけでも月30〜50万。美容アカウントと合わせて月100万。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">韓国語アカウントの収益源</div>
+    <table>
+      <tr><th>収益源</th><th>内容</th><th>月額目安</th></tr>
+      <tr>
+        <td><span class="tag tag-blue">韓国語教材</span></td>
+        <td>「最短韓国語マスターBOOK」（note/Brain 3,980円）＋完全メソッド（49,800円）</td>
+        <td><strong>15〜30万</strong></td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-green">韓国語コンサル</span></td>
+        <td>個別の学習プラン設計＋3ヶ月伴走コンサル（15〜30万円）</td>
+        <td><strong>15〜30万</strong></td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-yellow">参考書アフィリ</span></td>
+        <td>Amazon・楽天で参考書・アプリ紹介</td>
+        <td><strong>3〜5万</strong></td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-pink">美容アフィリ（ストーリー経由）</span></td>
+        <td>ストーリーで紹介する韓国コスメのIF案件（1件5,000〜7,000円）</td>
+        <td><strong>5〜15万</strong></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-label">自社商品ラインナップ</div>
+    <table>
+      <tr><th>商品</th><th>価格</th><th>内容</th></tr>
+      <tr><td><span class="tag tag-blue">フロント</span> 最短韓国語マスターBOOK</td><td>3,980円</td><td>note/Brain。TOPIK6級までのロードマップ＋勉強法＋おすすめ教材リスト</td></tr>
+      <tr><td><span class="tag tag-green">ミドル</span> 最短韓国語 完全メソッド</td><td>49,800円</td><td>動画教材＋レベル別学習プラン＋発音矯正＋LINEサポート1ヶ月</td></tr>
+      <tr><td><span class="tag tag-yellow">バックエンド</span> 個別コンサル</td><td>15〜30万円</td><td>3ヶ月マンツーマン。あなた専用の学習プラン＋週1フィードバック</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-label">公式LINE設計</div>
+    <p><strong style="color:var(--accent);">無料特典：</strong>「TOPIK6級に2ヶ月で受かった勉強スケジュール完全版」「韓国人に"上手い"と言われる発音練習シート」</p>
+    <hr class="divider">
+    <p><strong style="color:var(--accent2);">ステップ配信（7日間）：</strong>Day1 韓国語学習の3つの落とし穴 → Day3 りこぴんの勉強ストーリー → Day5 最短で上達する具体的な方法 → Day7 「最短韓国語マスターBOOK」オファー</p>
+  </div>
+</div>
+
+<!-- ===== 06 ロードマップ ===== -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2 class="section-title">ロードマップ — 2アカウント合算で月100万</h2>
+  </div>
+
+  <div class="roadmap-card p1">
+    <div class="roadmap-header">
+      <div class="roadmap-left">
+        <div class="roadmap-period" style="color:var(--accent);">PHASE 1 ｜ 1〜2ヶ月目</div>
+        <h4 style="font-size:17px;color:var(--text-bright);">韓国語アカウント爆速立ち上げ</h4>
+      </div>
+      <div class="roadmap-right">
+        <div class="roadmap-followers">韓国語：0 → 5,000</div>
+        <div class="roadmap-revenue" style="color:var(--text-dim);">月収 0〜3万</div>
+      </div>
+    </div>
+    <p>週5〜7投稿。pimoさんの15投稿5,500人を超えるペースを狙う。公式LINE開設。参考書アフィリ開始。ストーリーで美容ネタを自然に混ぜ始める。</p>
+  </div>
+
+  <div class="roadmap-card p2">
+    <div class="roadmap-header">
+      <div class="roadmap-left">
+        <div class="roadmap-period" style="color:var(--accent2);">PHASE 2 ｜ 3〜4ヶ月目</div>
+        <h4 style="font-size:17px;color:var(--text-bright);">韓国語教材リリース＋美容アフィリ開始</h4>
+      </div>
+      <div class="roadmap-right">
+        <div class="roadmap-followers">韓国語：5,000 → 1.5万</div>
+        <div class="roadmap-revenue" style="color:var(--accent2);">月収 10〜25万</div>
+      </div>
+    </div>
+    <p>「最短韓国語マスターBOOK」（3,980円）を公式LINEで販売開始。ストーリーで美容アフィリも開始（IF案件1件5,000〜7,000円）。TikTok横展開。</p>
+    <div class="revenue-bar" style="margin-top:12px;">
+      <div style="width:45%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">韓国語教材 10万</div>
+      <div style="width:25%;background:var(--accent2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">参考書アフィリ</div>
+      <div style="width:30%;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">美容アフィリ</div>
+    </div>
+  </div>
+
+  <div class="roadmap-card p3">
+    <div class="roadmap-header">
+      <div class="roadmap-left">
+        <div class="roadmap-period" style="color:var(--accent3);">PHASE 3 ｜ 4〜5ヶ月目</div>
+        <h4 style="font-size:17px;color:var(--text-bright);">🔥 韓国美容アカウント開設 — ゼロスタートを回避</h4>
+      </div>
+      <div class="roadmap-right">
+        <div class="roadmap-followers">韓国語：1.5万 → 2万<br>美容：0 → 5,000（初日2,000〜）</div>
+        <div class="roadmap-revenue" style="color:var(--accent3);">月収 30〜50万</div>
+      </div>
+    </div>
+    <p>韓国語アカウントのストーリーで「美容アカウント作ったよ！」と誘導。初日からフォロワー2,000〜3,000人でスタート。美容アカウントでPR案件＋高単価アフィリ本格化。</p>
+    <div class="revenue-bar" style="margin-top:12px;">
+      <div style="width:35%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">韓国語 20万</div>
+      <div style="width:35%;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">美容アフィリ+PR 15万</div>
+      <div style="width:30%;background:var(--accent2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">美容フロント商品 10万</div>
+    </div>
+  </div>
+
+  <div class="roadmap-card p4">
+    <div class="roadmap-header">
+      <div class="roadmap-left">
+        <div class="roadmap-period" style="color:var(--pink);">PHASE 4 ｜ 5〜6ヶ月目</div>
+        <h4 style="font-size:17px;color:var(--text-bright);">2アカウント全稼働 → 月60〜80万</h4>
+      </div>
+      <div class="roadmap-right">
+        <div class="roadmap-followers">韓国語：2万 → 3万<br>美容：5,000 → 1.5万</div>
+        <div class="roadmap-revenue" style="color:var(--pink);">月収 60〜80万</div>
+      </div>
+    </div>
+    <p>韓国語コンサル開始（月1人×15〜30万）。美容アカウントで「最新韓国垢抜けメソッド」販売。クリニック案件も開始。両アカウントの相乗効果が回り始める。</p>
+    <div class="revenue-bar" style="margin-top:12px;">
+      <div style="width:35%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">韓国語 30万</div>
+      <div style="width:40%;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">美容 35万</div>
+      <div style="width:25%;background:var(--accent3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">クリニック 10万</div>
+    </div>
+  </div>
+
+  <div class="roadmap-card p5">
+    <div class="roadmap-header">
+      <div class="roadmap-left">
+        <div class="roadmap-period" style="color:var(--purple);">🏆 PHASE 5 ｜ 7〜8ヶ月目 — 月100万達成</div>
+        <h4 style="font-size:17px;color:var(--text-bright);">バックエンド両方稼働 → 月100万突破</h4>
+      </div>
+      <div class="roadmap-right">
+        <div class="roadmap-followers">韓国語：3万 → 4万<br>美容：1.5万 → 3万</div>
+        <div class="roadmap-revenue" style="color:var(--purple);">月収 100〜130万</div>
+      </div>
+    </div>
+    <p>韓国語コンサル月2人＋美容コンサル月1人。全収益源がフル稼働。2アカウント合算で月100万ラインを安定突破。</p>
+    <div class="revenue-bar" style="margin-top:12px;">
+      <div style="width:30%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">韓国語 35万</div>
+      <div style="width:45%;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">美容 50万</div>
+      <div style="width:25%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f0f0f;">クリニック 15万</div>
+    </div>
+    <div class="legend" style="margin-top:12px;">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>韓国語（教材+コンサル+参考書アフィリ）35万</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--pink)"></div>美容（アフィリ+PR+自社商品+コンサル）50万</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>クリニック紹介 15万</div>
+    </div>
+  </div>
+
+  <div class="card card-accent" style="margin-top:16px;">
+    <div class="card-label">前提条件</div>
+    <p>韓国語アカウント週5〜7投稿。美容アカウント（開設後）週3〜5投稿。公式LINE導線設計＋ステップ配信を適切に構築。韓国語アカウントが15投稿で5,000人以上の成長速度を維持する前提。美容アカウントは韓国語アカウントからの誘導で初日2,000〜3,000人スタート。</p>
+  </div>
+</div>
+
+<!-- ===== 07 初動アクション ===== -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2 class="section-title">初動アクション</h2>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label">WEEK 1 — 準備</div>
+      <p>・pimoさんの投稿15本を全て分析（構成・フック・テロップ・BGM）<br>
+      ・韓国語系の競合アカウント10個をフォロー＆研究<br>
+      ・プロフィール設計（「2ヶ月でTOPIK6級」を必ず入れる）<br>
+      ・CapCutで勉強系リールのテンプレ作成<br>
+      ・撮影環境準備（勉強机の俯瞰アングル）<br>
+      ・公式LINEアカウント開設</p>
+    </div>
+    <div class="card">
+      <div class="card-label">WEEK 2 — 初投稿</div>
+      <p>・最初の5投稿ネタ出し（権威性フック＋勉強法）<br>
+      ・テスト投稿1本撮影＆投稿<br>
+      ・ストーリーで「韓国語の勉強始めました」的な日常投稿開始<br>
+      ・参考書アフィリのリンク準備<br>
+      ・ネタストックのスプレッドシート作成<br>
+      ・無料特典PDF作成開始（LINEの登録フック用）</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  りこぴん 韓国語アカウント設計書 v1.0 — Confidential<br>
+  2アカウント戦略：韓国語（メイン）→ 韓国美容（サブ）<br>
+  Design by SNS Consultant × AI Assistant — 2026.03.12
+</div>
+
+</body>
+</html>
